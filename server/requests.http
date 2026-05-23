@@ -1,0 +1,73 @@
+### illungua Translation Tool — API Testing Requests
+# These requests can be executed using VS Code REST Client extension or similar tool.
+
+@baseUrl = http://localhost:3000
+
+### 1. Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+###
+
+### 2. Get Supported Languages List
+GET {{baseUrl}}/api/languages
+Accept: application/json
+
+###
+
+### 3. Translate Text (Successful Case)
+POST {{baseUrl}}/api/translate
+Content-Type: application/json
+
+{
+  "text": "Hello, how are you? Welcome to Paris!",
+  "source": "en",
+  "target": "fr"
+}
+
+###
+
+### 4. Translate Text with Language Auto-Detection
+POST {{baseUrl}}/api/translate
+Content-Type: application/json
+
+{
+  "text": "Disculpe, ¿dónde está la estación de metro más cercana?",
+  "source": "auto",
+  "target": "en"
+}
+
+###
+
+### 5. Translate Text (RTL target case)
+POST {{baseUrl}}/api/translate
+Content-Type: application/json
+
+{
+  "text": "Where is the nearest restaurant?",
+  "source": "en",
+  "target": "ar"
+}
+
+###
+
+### 6. Validation Error (Missing target)
+POST {{baseUrl}}/api/translate
+Content-Type: application/json
+
+{
+  "text": "This request should fail validation.",
+  "source": "en"
+}
+
+###
+
+### 7. Validation Error (Text length too long > 5000 chars)
+POST {{baseUrl}}/api/translate
+Content-Type: application/json
+
+{
+  "text": "This text is too long... (imagine this repeated to exceed 5000 characters)...",
+  "source": "en",
+  "target": "fr"
+}

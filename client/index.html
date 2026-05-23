@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="illungua — A clean, travel-friendly language translation tool. Translate text instantly, listen to playback, and save useful phrases on the go.">
+  <title>illungua — Speak Everywhere</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  
+  <!-- Icon Library: Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+  
+  <!-- App Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <h1 class="splash-logo">illungua</h1>
+      <p class="splash-tagline">Speak everywhere.</p>
+      <div class="splash-loader">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+    <div class="splash-globe-bg"></div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app-container" class="app-container hidden">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-icon-wrapper">
+          <svg class="logo-svg" viewBox="0 0 32 32" width="24" height="24">
+            <path d="M16 2A14 14 0 1 0 30 16A14 14 0 0 0 16 2zm0 24a10 10 0 1 1 10-10a10 10 0 0 1-10 10z" fill="currentColor"/>
+            <path d="M12 11h8v2h-8zm0 4h8v2h-8zm0 4h5v2h-5z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="app-title">illungua</span>
+      </div>
+      <div class="header-right">
+        <button id="btn-history" aria-label="View translation history" title="History">
+          <i class="ph ph-clock-counter-clockwise header-icon"></i>
+        </button>
+        <button id="btn-phrasebook" aria-label="View phrasebook" title="Phrasebook">
+          <i class="ph ph-star header-icon"></i>
+        </button>
+        <button id="btn-settings" aria-label="Settings" title="Settings">
+          <i class="ph ph-gear header-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab Navigation Bar -->
+    <nav class="mode-tabs" role="tablist">
+      <button id="tab-text" class="tab-btn active" role="tab" aria-selected="true" aria-controls="screen-text">
+        <i class="ph ph-keyboard tab-icon"></i>
+        <span>Text</span>
+      </button>
+      <button id="tab-voice" class="tab-btn" role="tab" aria-selected="false" aria-controls="screen-voice">
+        <i class="ph ph-microphone tab-icon"></i>
+        <span>Voice</span>
+      </button>
+      <button id="tab-camera" class="tab-btn" role="tab" aria-selected="false" aria-controls="screen-camera">
+        <i class="ph ph-camera tab-icon"></i>
+        <span>Camera</span>
+      </button>
+    </nav>
+
+    <!-- Screen Wrapper -->
+    <main class="screen-content">
+      
+      <!-- SCREEN 1: Text Translation (Home) -->
+      <section id="screen-text" class="screen-view active">
+        
+        <!-- Language Selection Row -->
+        <div class="language-selector-row">
+          <button id="btn-source-lang" class="lang-picker-btn" aria-haspopup="dialog" aria-expanded="false">
+            <span class="flag">🌐</span>
+            <span class="lang-name">Auto Detect</span>
+            <i class="ph ph-caret-down picker-chevron"></i>
+          </button>
+          
+          <button id="btn-swap-langs" class="swap-btn-circle" aria-label="Swap source and target languages">
+            <i class="ph ph-arrows-left-right swap-arrows"></i>
+          </button>
+          
+          <button id="btn-target-lang" class="lang-picker-btn" aria-haspopup="dialog" aria-expanded="false">
+            <span class="flag">🇫🇷</span>
+            <span class="lang-name">French</span>
+            <i class="ph ph-caret-down picker-chevron"></i>
+          </button>
+        </div>
+
+        <!-- Input-Output Flex Wrapper -->
+        <div class="translation-panels">
+          
+          <!-- Source Input Card -->
+          <div class="translation-card input-card">
+            <div class="card-body">
+              <textarea id="source-textarea" placeholder="Type to translate…" maxlength="5000" aria-label="Source text to translate"></textarea>
+              <button id="btn-clear-input" class="clear-btn hidden" aria-label="Clear source text">
+                <i class="ph ph-x"></i>
+              </button>
+            </div>
+            
+            <!-- Badge & Info Row -->
+            <div class="card-footer">
+              <div class="footer-left">
+                <button id="btn-source-tts" class="action-icon-btn" disabled aria-label="Listen to source text">
+                  <i class="ph ph-speaker-high"></i>
+                  <span>Listen</span>
+                </button>
+                <button id="btn-paste" class="action-icon-btn" aria-label="Paste from clipboard">
+                  <i class="ph ph-clipboard-text"></i>
+                  <span>Paste</span>
+                </button>
+                <div id="detected-badge" class="detected-badge hidden">
+                  <i class="ph ph-sparkle badge-icon"></i>
+                  <span id="detected-lang-text">Detected: English 🇺🇸</span>
+                </div>
+              </div>
+              <div class="footer-right">
+                <span id="char-counter" class="char-counter">0 / 5000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Divider Row (Mobile layout has horizontal, desktop is side-by-side) -->
+          <div class="card-divider-row">
+            <div class="divider-line"></div>
+            <div class="divider-globe-badge">
+              <i class="ph ph-globe"></i>
+            </div>
+            <div class="divider-line"></div>
+          </div>
+
+          <!-- Target Output Card -->
+          <div class="translation-card output-card">
+            <div class="card-body">
+              <!-- Empty State -->
+              <div id="output-empty-state" class="output-empty-state">
+                <i class="ph ph-compass compass-rose-icon"></i>
+                <p class="empty-text">Translation appears here</p>
+              </div>
+              
+              <!-- Shimmer Loading -->
+              <div id="output-shimmer" class="shimmer-container hidden">
+                <div class="shimmer-line line-1"></div>
+                <div class="shimmer-line line-2"></div>
+                <div class="shimmer-line line-3"></div>
+              </div>
+              
+              <!-- Read-only Output Display -->
+              <div id="output-display" class="output-display-text hidden" aria-live="polite"></div>
+            </div>
+            
+            <!-- Output Actions -->
+            <div class="card-footer">
+              <div class="footer-left">
+                <button id="btn-target-tts" class="action-icon-btn" disabled aria-label="Listen to translation">
+                  <i class="ph ph-speaker-high"></i>
+                  <span>Listen</span>
+                </button>
+                <button id="btn-copy" class="action-icon-btn" disabled aria-label="Copy translation to clipboard">
+                  <i class="ph ph-copy"></i>
+                  <span class="copy-label">Copy</span>
+                </button>
+                <button id="btn-save-phrase" class="action-icon-btn" disabled aria-label="Save to phrasebook">
+                  <i class="ph ph-star"></i>
+                  <span>Save</span>
+                </button>
+              </div>
+              <div class="footer-right">
+                <span id="output-char-counter" class="char-counter hidden">0 chars</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Actions Row -->
+        <div class="primary-actions-row">
+          <button id="btn-translate" class="primary-cta-btn">
+            <span class="btn-text">Translate</span>
+            <span class="btn-spinner hidden"></span>
+          </button>
+        </div>
+        
+        <!-- Error Notice Container -->
+        <div id="error-message-container" class="error-notice-bar hidden">
+          <i class="ph ph-warning-circle error-icon"></i>
+          <span id="error-message-text" class="error-text">Translation unavailable — check your connection.</span>
+        </div>
+
+      </section>
+
+      <!-- SCREEN 2: Voice Translation -->
+      <section id="screen-voice" class="screen-view">
+        <div class="voice-screen-inner">
+          <div class="voice-screen-header">
+            <p class="voice-instruction">Tap to start speaking</p>
+            <div id="voice-timer" class="voice-timer">0:00</div>
+          </div>
+          
+          <!-- Waveform Visualizer -->
+          <div class="waveform-container">
+            <canvas id="waveform-canvas" width="600" height="150"></canvas>
+          </div>
+          
+          <!-- Transcript Overlay -->
+          <div class="voice-transcripts-container">
+            <div class="transcript-pill source-transcript hidden">
+              <span class="pill-lang-label">EN</span>
+              <p id="voice-source-text">Listening...</p>
+            </div>
+            
+            <div class="transcript-pill target-transcript hidden">
+              <span class="pill-lang-label">FR</span>
+              <p id="voice-target-text">Translation will appear here...</p>
+              <button id="btn-voice-tts" class="voice-play-tts-btn" aria-label="Play translated speech">
+                <i class="ph ph-speaker-high"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Microphones Controls -->
+          <div class="voice-controls">
+            <button id="btn-mic" class="mic-btn-circle" aria-label="Toggle voice recording">
+              <i class="ph ph-microphone mic-icon"></i>
+            </button>
+            <div class="mic-pulse-ring"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: Camera / OCR Translation -->
+      <section id="screen-camera" class="screen-view">
+        <div class="camera-screen-inner">
+          <!-- Live Camera Preview (Simulated) -->
+          <div class="camera-viewport-container">
+            <video id="camera-video" class="camera-video hidden" autoplay playsinline muted></video>
+            <div id="camera-placeholder" class="camera-placeholder">
+              <i class="ph ph-camera-slash placeholder-cam-icon"></i>
+              <p>Camera feed unavailable. Select a photo to translate.</p>
+              <button id="btn-upload-file" class="upload-file-btn">
+                <i class="ph ph-image"></i> Choose Photo
+              </button>
+              <input type="file" id="camera-file-input" class="hidden" accept="image/*">
+            </div>
+            
+            <!-- Scan Overlay Crop Area -->
+            <div class="camera-scan-overlay">
+              <div class="scan-corner top-left"></div>
+              <div class="scan-corner top-right"></div>
+              <div class="scan-corner bottom-left"></div>
+              <div class="scan-corner bottom-right"></div>
+              <div class="scan-scanner-line"></div>
+            </div>
+            
+            <!-- Simulated OCR Overlays -->
+            <div id="ocr-highlights" class="ocr-highlights-container hidden"></div>
+          </div>
+          
+          <!-- Camera Control Bar -->
+          <div class="camera-controls">
+            <button id="btn-camera-flash" class="camera-control-icon-btn" aria-label="Toggle flash" title="Toggle Flash">
+              <i class="ph ph-lightning"></i>
+            </button>
+            
+            <button id="btn-camera-shutter" class="camera-shutter-btn" aria-label="Capture photo for translation" title="Capture">
+              <span class="shutter-inner-circle"></span>
+            </button>
+            
+            <button id="btn-camera-gallery" class="camera-control-icon-btn" aria-label="Open image from gallery" title="Upload Image">
+              <i class="ph ph-image"></i>
+            </button>
+          </div>
+
+          <!-- Camera Results Card -->
+          <div id="camera-results-card" class="camera-results-card hidden">
+            <div class="results-header">
+              <span class="results-title">Scanned Translation</span>
+              <button id="btn-close-camera-results" class="close-results-btn" aria-label="Close translation card">
+                <i class="ph ph-x"></i>
+              </button>
+            </div>
+            <div class="results-body">
+              <p id="camera-scanned-source" class="scanned-source-text"></p>
+              <div class="results-divider"></div>
+              <p id="camera-scanned-target" class="scanned-target-text"></p>
+            </div>
+            <div class="results-actions">
+              <button id="btn-camera-copy" class="action-icon-btn">
+                <i class="ph ph-copy"></i>
+                <span class="camera-copy-label">Copy</span>
+              </button>
+              <button id="btn-camera-tts" class="action-icon-btn">
+                <i class="ph ph-speaker-high"></i>
+                <span>Listen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Nav / Space bar spacer for safe area mobile spacing -->
+    <footer class="app-footer-spacer"></footer>
+    
+    <!-- DRAWERS & OVERLAYS -->
+
+    <!-- Backdrop for sheets -->
+    <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+
+    <!-- 1. Language Picker Bottom Sheet -->
+    <div id="language-picker-sheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <h2 id="picker-title" class="sheet-title">Select Language</h2>
+        <button id="btn-close-picker" class="sheet-close-btn" aria-label="Close language selector">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      
+      <!-- Search Input -->
+      <div class="sheet-search-wrapper">
+        <i class="ph ph-magnifying-glass search-icon"></i>
+        <input type="text" id="language-search-input" placeholder="Search languages…" autocomplete="off" aria-label="Search languages">
+        <button id="btn-clear-search" class="clear-search-btn hidden" aria-label="Clear search">
+          <i class="ph ph-x-circle"></i>
+        </button>
+      </div>
+      
+      <!-- Lists Scroll Area -->
+      <div class="sheet-content select-lang-list-container">
+        
+        <!-- Recents List Section -->
+        <div id="recent-languages-section" class="lang-list-section">
+          <h3 class="list-section-header">Recent Languages</h3>
+          <ul id="recent-languages-list" class="language-list">
+            <!-- Dynamic Recents -->
+          </ul>
+        </div>
+        
+        <!-- All Languages List Section -->
+        <div class="lang-list-section">
+          <h3 class="list-section-header">All Languages</h3>
+          <ul id="all-languages-list" class="language-list">
+            <!-- Dynamic All Languages -->
+          </ul>
+        </div>
+      </div>
+      
+      <!-- A-Z Index strip (Desktop/Tablet layout helper) -->
+      <div id="az-index-strip" class="az-index-strip"></div>
+    </div>
+
+    <!-- 2. History Bottom Sheet -->
+    <div id="history-sheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <h2 id="history-title" class="sheet-title">History</h2>
+        <div class="sheet-header-actions">
+          <button id="btn-clear-history" class="sheet-text-action-btn color-brand-deep">Clear All</button>
+          <button id="btn-close-history" class="sheet-close-btn" aria-label="Close history">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="sheet-content list-scroll-container">
+        <div id="history-empty-state" class="drawer-empty-state">
+          <i class="ph ph-clock-counter-clockwise empty-icon"></i>
+          <p class="empty-heading">No history yet</p>
+          <p class="empty-sub">Your last 10 translations will be saved here.</p>
+        </div>
+        <ul id="history-list" class="history-list">
+          <!-- Dynamic History items -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3. Phrasebook / Saved Bottom Sheet -->
+    <div id="phrasebook-sheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="phrasebook-title">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <h2 id="phrasebook-title" class="sheet-title">Phrasebook</h2>
+        <div class="sheet-header-actions">
+          <button id="btn-clear-phrasebook" class="sheet-text-action-btn color-brand-deep">Clear All</button>
+          <button id="btn-close-phrasebook" class="sheet-close-btn" aria-label="Close phrasebook">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="sheet-content list-scroll-container">
+        <div id="phrasebook-empty-state" class="drawer-empty-state">
+          <i class="ph ph-star empty-icon"></i>
+          <p class="empty-heading">Your phrasebook is empty</p>
+          <p class="empty-sub">Save useful phrases for offline access while traveling.</p>
+        </div>
+        <ul id="phrasebook-list" class="phrasebook-list">
+          <!-- Dynamic Phrasebook cards -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- 4. Settings Dialog Modal -->
+    <div id="settings-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-modal-card">
+        <div class="settings-header">
+          <h2 id="settings-title">Settings</h2>
+          <button id="btn-close-settings" aria-label="Close settings">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+        
+        <div class="settings-body">
+          
+          <!-- Appearance Group -->
+          <div class="settings-group">
+            <h3>Appearance</h3>
+            
+            <div class="setting-item">
+              <div class="setting-label-col">
+                <span class="setting-name">Theme</span>
+                <span class="setting-desc">Choose app interface appearance</span>
+              </div>
+              <div class="setting-control-col">
+                <div class="segmented-control" role="radiogroup" aria-label="App Theme">
+                  <label class="segment-label">
+                    <input type="radio" name="theme-option" value="light" checked>
+                    <span>Light</span>
+                  </label>
+                  <label class="segment-label">
+                    <input type="radio" name="theme-option" value="dark">
+                    <span>Dark</span>
+                  </label>
+                  <label class="segment-label">
+                    <input type="radio" name="theme-option" value="system">
+                    <span>System</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-col">
+                <span class="setting-name">Translation Font Size</span>
+                <span class="setting-desc">Size of output translations</span>
+              </div>
+              <div class="setting-control-col">
+                <div class="segmented-control" role="radiogroup" aria-label="Font Size">
+                  <label class="segment-label">
+                    <input type="radio" name="font-size-option" value="small">
+                    <span>Small</span>
+                  </label>
+                  <label class="segment-label">
+                    <input type="radio" name="font-size-option" value="medium" checked>
+                    <span>Medium</span>
+                  </label>
+                  <label class="segment-label">
+                    <input type="radio" name="font-size-option" value="large">
+                    <span>Large</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Translation Group -->
+          <div class="settings-group">
+            <h3>Translation</h3>
+            
+            <div class="setting-item">
+              <div class="setting-label-col">
+                <span class="setting-name">Auto-Translate</span>
+                <span class="setting-desc">Translate as you type (800ms debounce)</span>
+              </div>
+              <div class="setting-control-col">
+                <label class="switch-control">
+                  <input type="checkbox" id="setting-auto-translate" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-col">
+                <span class="setting-name">Auto-Play Speech</span>
+                <span class="setting-desc">Read aloud automatically after translation</span>
+              </div>
+              <div class="setting-control-col">
+                <label class="switch-control">
+                  <input type="checkbox" id="setting-auto-play-speech">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Settings Group -->
+          <div class="settings-group">
+            <h3>Voice Settings (TTS)</h3>
+            
+            <div class="setting-item slider-setting">
+              <div class="setting-label-col">
+                <span class="setting-name">Speech Rate</span>
+                <span class="setting-desc">Speed of speech playback: <span id="rate-value-display">1.0x</span></span>
+              </div>
+              <div class="setting-control-col">
+                <input type="range" id="setting-speech-rate" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="Speech rate slider">
+              </div>
+            </div>
+
+            <div class="setting-item slider-setting">
+              <div class="setting-label-col">
+                <span class="setting-name">Speech Pitch</span>
+                <span class="setting-desc">Pitch of speech output: <span id="pitch-value-display">1.0</span></span>
+              </div>
+              <div class="setting-control-col">
+                <input type="range" id="setting-speech-pitch" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="Speech pitch slider">
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Management Group -->
+          <div class="settings-group">
+            <h3>Data Management</h3>
+            <button id="btn-danger-clear-history" class="secondary-btn border-danger color-error">
+              <i class="ph ph-trash"></i> Clear All History
+            </button>
+            <button id="btn-danger-clear-phrasebook" class="secondary-btn border-danger color-error">
+              <i class="ph ph-trash"></i> Clear Saved Phrasebook
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Dialog Overlays -->
+    <div id="confirm-dialog" class="confirm-dialog hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <div class="confirm-card">
+        <h3 id="confirm-title">Are you sure?</h3>
+        <p id="confirm-desc">This action cannot be undone.</p>
+        <div class="confirm-actions">
+          <button id="btn-confirm-cancel" class="confirm-btn-cancel">Cancel</button>
+          <button id="btn-confirm-yes" class="confirm-btn-yes">Yes, Clear</button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- Client JavaScript Code Modules -->
+  <script src="js/api.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
